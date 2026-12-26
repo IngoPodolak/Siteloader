@@ -1,5 +1,12 @@
 # Änderungen
 
+## 0.8.3
+- Neun neue Designs, gemeinsam mit den Dashboard-Karten: Standard, Dunkel, Hell, OLED, Smart Mirror, Frosted Glass,
+  Frosted Hell, Liquid Glass und Window Glow. „Wie im Dashboard“ übernimmt automatisch das Design und das
+  Hintergrundbild, das in Rondo oder im Stil-Umschalter gewählt ist, und wechselt sofort mit.
+- OLED rot, Mushroom, HA Standard und „Folgt HA-Theme“ bleiben. Ohne Rondo wird das Design wie bisher in der App gewählt.
+- Bernstein-Glas entfällt. Wer es nutzt, sieht jetzt Frosted Glass.
+
 ## 0.8.2
 - Profilbild änderbar: in den Medien „Als Profilbild“ (auch aus einem Video) oder in den Einstellungen des Darstellers ein Bild vom Gerät wählen, mit frei wählbarem Ausschnitt. „Zurücksetzen“ nimmt wieder das Bild der Seite
 

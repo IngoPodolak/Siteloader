@@ -1,13 +1,19 @@
 "use strict";
-// Designs (Looks) für die ganze Oberfläche: 10 Varianten (wie RAIDPool), Glas-Stufe, Hell/Dunkel. Farben stehen in looks.css.
+// Designs (Looks) für die ganze Oberfläche: neun gemeinsame Varianten der Dashboard-Karten, dazu eigene (wie RAIDPool), Glas-Stufe, Hell/Dunkel. Farben stehen in looks.css.
 (() => {
   const KEY = "sd-theme";                         // hell/dunkel
   const LK = { dark: "sd-look-dark", light: "sd-look-light" }, GK = "sd-glass";
   const LOOKS = [
-    { id: "bubble-dark", name: "Bubble dunkel", dark: 1, sw: ["#111317", "#1c1e23", "#3d9df3"] },
-    { id: "bubble-light", name: "Bubble hell", dark: 0, sw: ["#eef0f4", "#ffffff", "#3d9df3"] },
-    { id: "amber-glass", name: "Bernstein-Glas", dark: 1, glass: 2, sw: ["#101219", "#171a22", "#f5c26b"] },
-    { id: "oled", name: "OLED schwarz", dark: 1, sw: ["#000000", "#141414", "#3d9df3"] },
+    { id: "central", name: "Wie im Dashboard", sw: null },
+    { id: "none", name: "Standard", dark: 1, nine: 1, sw: ["#111214", "#282828", "#5ba4fc"] },
+    { id: "dark", name: "Dunkel", dark: 1, nine: 1, sw: ["#111214", "#303137", "#5ba4fc"] },
+    { id: "light", name: "Hell", dark: 0, nine: 1, sw: ["#eef1f5", "#ffffff", "#1f74db"] },
+    { id: "oled", name: "OLED", dark: 1, nine: 1, sw: ["#000000", "#000000", "#3f97ff"] },
+    { id: "mirror", name: "Smart Mirror", dark: 1, nine: 1, sw: ["#000000", "#000000", "#f6f7f9"], ring: 1 },
+    { id: "frosted", name: "Frosted Glass", dark: 1, nine: 1, sw: ["linear-gradient(120deg,#5b7fa6,#a26f8f)", "rgba(22,24,28,.5)", "#5ba4fc"] },
+    { id: "frosted_light", name: "Frosted Hell", dark: 0, nine: 1, sw: ["linear-gradient(120deg,#c3d8f0,#f0d3e2)", "rgba(255,255,255,.65)", "#1f74db"] },
+    { id: "liquid", name: "Liquid Glass", dark: 1, nine: 1, sw: ["linear-gradient(120deg,#5b7fa6,#a26f8f)", "rgba(255,255,255,.12);box-shadow:inset 1px 1px 1px #fffb,inset -1px -1px 1px #fff7", "#5ba4fc"] },
+    { id: "glow", name: "Window Glow", dark: 1, nine: 1, sw: ["linear-gradient(120deg,#5b7fa6,#a26f8f)", "radial-gradient(circle at 20% 20%,#5ba4fc,#232733 75%)", "#5ba4fc"] },
     { id: "oled-red", name: "OLED rot (Amoled)", dark: 1, sw: ["#000000", "#000000", "#ff2d2d"] },
     { id: "ha-dark", name: "HA Standard dunkel", dark: 1, sw: ["#111111", "#1c1c1c", "#03a9f4"] },
     { id: "ha-light", name: "HA Standard hell", dark: 0, sw: ["#fafafa", "#ffffff", "#03a9f4"] },
@@ -15,6 +21,10 @@
     { id: "mush-light", name: "Mushroom hell", dark: 0, sw: ["#f3f4f6", "#ffffff", "#ff9800"] },
     { id: "auto", name: "Folgt HA-Theme", sw: null },
   ];
+  const OLD = { "bubble-dark": "dark", "bubble-light": "light", "amber-glass": "frosted" };   // Namen aus älteren Versionen
+  const FK = "sd-central";                          // zentrale Wahl (Rondo oder Stil-Umschalter): true, false oder null = wenn vorhanden
+  const D = window.HA_DESIGN || globalThis.__haDesign || null;
+  const central = () => { if (ls.get(FK) === false) return null; const c = D && D.latest ? D.latest() : null; return c && byId(c.style) ? c : null; };
   const byId = (id) => LOOKS.find((l) => l.id === id);
   const ls = {
     get: (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
@@ -68,19 +78,22 @@
   // ---- aktuellen Zustand bestimmen ----
   function state() {
     const mode = ls.get(KEY);                       // "dark" | "light" | null (= System)
-    const ld = ls.get(LK.dark) || "bubble-dark", ll = ls.get(LK.light) || "bubble-light";
+    const c = central();
+    if (c) return { look: c.style, dark: !!byId(c.style).dark, ha: null, glass: 0, noblur: weak, c };
+    const known = (k, d) => { const v = ls.get(k); return OLD[v] || v || d; };
+    const ld = known(LK.dark, "dark"), ll = known(LK.light, "light");
     let look, dark, ha = null;
     if (ld === "auto" && ll === "auto") {
       ha = haTheme();
-      if (ha) { look = "auto"; dark = ha.dark; } else { dark = mode ? mode === "dark" : mq.matches; look = dark ? "bubble-dark" : "bubble-light"; }
+      if (ha) { look = "auto"; dark = ha.dark; } else { dark = mode ? mode === "dark" : mq.matches; look = dark ? "dark" : "light"; }
     } else {
       dark = mode ? mode === "dark" : mq.matches;
       look = dark ? ld : ll;
-      if (look === "auto" || !byId(look)) look = dark ? "bubble-dark" : "bubble-light";
+      if (look === "auto" || !byId(look)) look = dark ? "dark" : "light";
     }
     const gs = ls.get(GK);                          // "auto" | 0..3
     const def = look === "auto" ? (ha ? ha.glass : 0) : (byId(look).glass || 0);
-    const glass = gs === null || gs === "auto" ? def : Math.max(0, Math.min(3, +gs || 0));
+    const glass = (byId(look) || {}).nine ? 0 : gs === null || gs === "auto" ? def : Math.max(0, Math.min(3, +gs || 0));
     return { look, dark, ha, glass, noblur: (gs === null || gs === "auto") && weak };
   }
   const AUTO_VARS = ["--L-bg", "--L-card", "--L-card2", "--L-fg", "--L-mu", "--L-line", "--L-acc", "--L-on", "--L-hover", "--L-page", "--L-r", "--L-border", "--L-glass"];
@@ -89,16 +102,22 @@
   const MOON = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg>';
   const PAL = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21a9 9 0 0 1 0-18c4.97 0 9 3.58 9 8 0 2.5-2 4-4.5 4H15a2 2 0 0 0-1.5 3.3A1.6 1.6 0 0 1 12 21z"/><circle cx="7.5" cy="10.5" r=".6"/><circle cx="12" cy="7.5" r=".6"/><circle cx="16.5" cy="10.5" r=".6"/></svg>';
 
-  let last = "", picker = null;
+  let last = "", picker = null, bend = null;
   function apply() {
     const S = state();
-    const sig = [S.look, S.dark, S.glass, S.noblur, S.ha ? S.ha.sig : ""].join("|");
+    const sig = [JSON.stringify(S.c || 0), S.look, S.dark, S.glass, S.noblur, S.ha ? S.ha.sig : ""].join("|");
     const b = document.querySelector(".theme-btn:not(.look-btn)");
     if (b) { b.innerHTML = S.dark ? SUN : MOON; b.title = S.dark ? "Hell" : "Dunkel"; }
     if (sig === last) return;
     last = sig;
     H.dataset.look = S.look;
     H.dataset.theme = S.dark ? "dark" : "light";
+    const nine = !!(byId(S.look) || {}).nine, c = S.c || {};
+    if (nine) H.dataset.nine = S.look; else delete H.dataset.nine;
+    // Hintergrundbild, Durchsicht und Unschärfe der zentralen Wahl übernehmen
+    const V = { "--shot": nine && c.background && D.background ? (D.background(c.background) || "").replace(/^center \/ cover no-repeat fixed /, "").replace(/ fixed$/, "") : "", "--al": c.transparency != null ? String(D.norm(c).alpha) : "", "--bl": c.blur != null ? c.blur + "px" : "" };
+    for (const [k, v] of Object.entries(V)) v ? H.style.setProperty(k, v) : H.style.removeProperty(k);
+    if (nine && S.look === "liquid" && D && D.lens && !bend) { const on = () => H.dataset.nine === "liquid" && !H.classList.contains("noblur"), go = () => { bend = D.lens(document.body, ".card:not(.card .card),.guest,nav,.pills,.subtabs,.hdr-chip,.theme-btn", on); }; document.body ? go() : document.addEventListener("DOMContentLoaded", go); bend = () => {}; } else if (bend) bend();
     for (const n of AUTO_VARS) H.style.removeProperty(n);
     if (S.look === "auto" && S.ha) for (const [k, v] of Object.entries(S.ha.vars)) H.style.setProperty(k, v);
     H.classList.remove("glass", "glass-1", "glass-2", "glass-3", "noblur");
@@ -112,14 +131,16 @@
   }
   // Hell/Dunkel umschalten
   window.sdSetTheme = (t) => {
-    if (ls.get(LK.dark) === "auto") { ls.set(LK.dark, "bubble-dark"); ls.set(LK.light, "bubble-light"); }
+    ls.set(FK, false);
+    if (ls.get(LK.dark) === "auto") { ls.set(LK.dark, "dark"); ls.set(LK.light, "light"); }
     ls.set(KEY, t); apply();
   };
   window.sdSetLook = (id) => {
     const L = byId(id); if (!L) return;
+    ls.set(FK, id === "central"); if (id === "central") { apply(); return; }
     if (id === "auto") { ls.set(LK.dark, "auto"); ls.set(LK.light, "auto"); ls.set(KEY, null); }
     else {
-      if (ls.get(LK.dark) === "auto") { ls.set(LK.dark, "bubble-dark"); ls.set(LK.light, "bubble-light"); }
+      if (ls.get(LK.dark) === "auto") { ls.set(LK.dark, "dark"); ls.set(LK.light, "light"); }
       ls.set(L.dark ? LK.dark : LK.light, id); ls.set(KEY, L.dark ? "dark" : "light");
     }
     apply();
@@ -127,6 +148,7 @@
   window.sdSetGlass = (g) => { ls.set(GK, g); apply(); };
   window.sdLooks = LOOKS;
   mq.addEventListener("change", apply);
+  window.addEventListener("ha-design", () => apply());
   apply();
 
   // HA-Theme beobachten (Wechsel in HA wirkt sofort)
@@ -141,19 +163,19 @@
   function swatch(L) {
     if (!L.sw) return `<div class="lp-sw" style="background:linear-gradient(135deg,#101219 0 50%,#fafafa 50%)"><i style="background:#171a22"></i><i style="background:#ffffff"></i><b style="background:conic-gradient(#f5c26b,#03a9f4,#ff9800,#f5c26b)"></b></div>`;
     const [bg, card, acc] = L.sw;
-    const g = L.id === "amber-glass" ? `radial-gradient(circle at 0 0,rgba(245,194,107,.35),transparent 60%),radial-gradient(circle at 100% 100%,rgba(79,209,197,.3),transparent 60%),${bg}` : bg;
-    const bd = L.id === "oled-red" ? "outline:1px solid #333;" : "";
-    return `<div class="lp-sw" style="background:${g}"><i style="background:${card};${bd}${L.id === "amber-glass" ? "background:rgba(22,24,28,.45);outline:1px solid rgba(255,255,255,.1);" : ""}"></i><i style="background:${card};${bd}${L.id === "amber-glass" ? "background:rgba(22,24,28,.45);outline:1px solid rgba(255,255,255,.1);" : ""}"></i><b style="background:${acc}"></b></div>`;
+    const g = bg;
+    const bd = L.ring || L.id === "oled" || L.id === "oled-red" ? "outline:1px solid #333;" : "";
+    return `<div class="lp-sw" style="background:${g}"><i style="background:${card};${bd}"></i><i style="background:${card};${bd}"></i><b style="background:${acc}"></b></div>`;
   }
   function renderPicker() {
     const S = state(), gs = ls.get(GK);
     const gsel = gs === null || gs === "auto" ? "auto" : String(gs);
     const haOk = !!haDoc();
     const G = [["auto", "Automatisch"], ["0", "Aus"], ["1", "Leicht"], ["2", "Mittel"], ["3", "Stark"]];
-    picker.innerHTML = `<h4>Design</h4><div class="lp-grid">${LOOKS.map((L) => `<button type="button" class="lp${S.look === L.id || (L.id === "auto" && ls.get(LK.dark) === "auto") ? " on" : ""}" data-look="${L.id}">${swatch(L)}<span>${esc(L.name)}</span></button>`).join("")}</div>
-      <h4>Glas (Milchglas)</h4><div class="seg">${G.map(([v, n]) => `<button type="button" data-glass="${v}" class="${gsel === v ? "active" : ""}">${n}</button>`).join("")}</div>
+    picker.innerHTML = `<h4>Design</h4><div class="lp-grid">${LOOKS.map((L) => `<button type="button" class="lp${(S.c ? L.id === "central" : S.look === L.id) || (L.id === "auto" && ls.get(LK.dark) === "auto") ? " on" : ""}" data-look="${L.id}">${swatch(L)}<span>${esc(L.name)}</span></button>`).join("")}</div>
+      <div${(byId(S.look) || {}).nine ? " hidden" : ""}><h4>Glas (Milchglas)</h4><div class="seg">${G.map(([v, n]) => `<button type="button" data-glass="${v}" class="${gsel === v ? "active" : ""}">${n}</button>`).join("")}</div></div>
       <p class="lp-note">${gsel === "auto" ? (S.glass ? (S.noblur ? "Automatisch: durchscheinend ohne Unschärfe (schwächeres Gerät)." : "Automatisch: Glas passend zum Design.") : "Automatisch: dieses Design nutzt kein Glas.") : "Gilt für alle Designs auf diesem Gerät."}
-      ${!haOk ? "<br>„Folgt HA-Theme“ funktioniert nur, wenn der Siteloader in Home Assistant geöffnet ist." : ""}<br>Die Auswahl wird pro Browser gespeichert.</p>`;
+      ${S.c ? "<br>„Wie im Dashboard“ übernimmt das Design, das zuletzt in Rondo oder im Stil-Umschalter gewählt wurde." : ls.get(FK) === true ? "<br>„Wie im Dashboard“: In Rondo oder im Stil-Umschalter ist noch kein Design gewählt." : ""}${!haOk ? "<br>„Folgt HA-Theme“ und „Wie im Dashboard“ funktionieren nur, wenn der Siteloader in Home Assistant geöffnet ist." : ""}<br>Die Auswahl wird pro Browser gespeichert.</p>`;
   }
   function openPicker(btn) {
     if (picker) { closePicker(); return; }
