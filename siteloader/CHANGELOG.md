@@ -1,5 +1,8 @@
 # Änderungen
 
+## 0.8.4
+- Das Ablagefeld beim Import hat jetzt in jedem Design einen gestrichelten Rand.
+
 ## 0.8.3
 - Neun neue Designs, gemeinsam mit den Dashboard-Karten: Standard, Dunkel, Hell, OLED, Smart Mirror, Frosted Glass,
   Frosted Hell, Liquid Glass und Window Glow. „Wie im Dashboard“ übernimmt automatisch das Design und das
