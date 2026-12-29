@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.9.0
+- Neuer Player im Betrachter: Abspielen und Pause, Zeitleiste, 10 Sekunden vor und zurück, Lautstärke, Geschwindigkeit, Wiederholen, Bild im Bild und Vollbild
+- Diashow für die aktuelle Auswahl unter „Medien“ oder ab dem geöffneten Bild: Anzeigedauer wählbar, auf Wunsch in zufälliger Reihenfolge; Videos laufen bis zum Ende
+
 ## 0.8.5
 - Behoben: „Ordner nicht gefunden“ blieb bei eigenen Darstellern stehen, wenn der Speicher beim Start der App noch nicht verbunden war. Ist der Ordner wieder da, verschwindet der Hinweis von selbst
 

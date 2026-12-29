@@ -115,11 +115,16 @@ class Gallery:
     def assets(self, q):
         """Eine Seite Medien, neueste zuerst. „cursor“ ist Zeit,ID des letzten Eintrags."""
         where, args = self.where(q)
+        limit = max(1, min(1000, int(q.get("limit") or 200)))
+        if q.get("shuffle"):                        # gemischt für die Diashow; gleiche Zahl = gleiche Reihenfolge, „cursor“ ist die Position
+            seed, at = int(q["shuffle"]) % 1000003 or 1, max(0, int(q.get("cursor") or 0))
+            rows = self.db.all(f"""SELECT m.*, c.display, c.username FROM media m LEFT JOIN creators c ON c.id=m.creator_id
+                WHERE {where} ORDER BY ((m.id * ?) % 1000003 * 7919) % 999983, m.id LIMIT ? OFFSET ?""", *args, seed, limit, at)
+            return {"items": [self.public(r) for r in rows], "next": str(at + limit) if len(rows) == limit else None}
         if q.get("cursor"):
             taken, mid = (int(x) for x in str(q["cursor"]).split(","))
             where += " AND (m.taken<? OR (m.taken=? AND m.id<?))"
             args += [taken, taken, mid]
-        limit = max(1, min(1000, int(q.get("limit") or 200)))
         rows = self.db.all(f"""SELECT m.*, c.display, c.username FROM media m LEFT JOIN creators c ON c.id=m.creator_id
             WHERE {where} ORDER BY m.taken DESC, m.id DESC LIMIT ?""", *args, limit)
         nxt = f"{rows[-1]['taken']},{rows[-1]['id']}" if len(rows) == limit else None

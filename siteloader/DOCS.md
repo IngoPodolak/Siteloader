@@ -66,6 +66,9 @@ Zeitachse aller gesicherten Bilder und Videos mit Filtern und Betrachter. Der In
 Importen; für von Hand geänderte Dateien gibt es in den Einstellungen „Ordner abgleichen und Index aktualisieren“.
 Andere Apps können über die [Schnittstelle](https://github.com/IngoPodolak/Siteloader/blob/main/docs/API.md) lesen.
 
+Im Betrachter gibt es eine Bedienleiste für Videos und Ton sowie die Diashow. Sie zeigt die aktuelle Auswahl, auf Wunsch gemischt.
+Tasten: Leertaste (Abspielen/Pause), Pfeile (vorheriges/nächstes), J und L (10 Sekunden), M (Ton), F (Vollbild), S (Diashow), Esc.
+
 ## OnlyFans-Zugriffsregeln
 OnlyFans verlangt signierte Anfragen und ändert die Regeln dafür regelmäßig. Die App lädt sie aus drei öffentlich gepflegten
 GitHub-Listen und wechselt bei Ablehnung zur nächsten. Dorthin werden keine Anmeldedaten gesendet.

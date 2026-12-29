@@ -793,6 +793,9 @@ def test_hochladen_mehrerer_ordner():
             await app.api_post("import/delete", {"id": i["id"]})
         assert not os.path.exists(inbox) or not os.listdir(inbox)
         assert len(app.gallery.assets({})["items"]) == 4
+        one = app.gallery.assets({"shuffle": 7, "limit": 3})
+        two = app.gallery.assets({"shuffle": 7, "limit": 3, "cursor": one["next"]})
+        assert len({x["id"] for x in one["items"] + two["items"]}) == 4 and not two["next"]
         app.settings.update(min_free_gb=99999999)
         with pytest.raises(ValueError):
             await app.api_post("upload/start", {"total": 1})
