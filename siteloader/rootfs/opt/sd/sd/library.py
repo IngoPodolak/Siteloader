@@ -341,8 +341,9 @@ class Library:
             return
         self.checked = time.time()
         busy = self.busy()
-        for r in self.db.all("SELECT id, folder FROM creators WHERE owner IS NULL AND folder IS NOT NULL AND uid IS NOT NULL"):
-            if r["id"] not in busy and not os.path.isdir(r["folder"]):
+        for r in self.db.all("SELECT id, folder, missing FROM creators WHERE owner IS NULL AND folder IS NOT NULL AND uid IS NOT NULL"):
+            # Auch wieder aufgetauchte Ordner: beim Start ist der Speicher manchmal noch nicht verbunden
+            if r["id"] not in busy and (r["missing"] or not os.path.isdir(r["folder"])):
                 self.locate(self.db.creator(r["id"]))
 
     def busy(self):

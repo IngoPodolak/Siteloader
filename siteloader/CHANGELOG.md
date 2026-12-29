@@ -1,5 +1,8 @@
 # Änderungen
 
+## 0.8.5
+- Behoben: „Ordner nicht gefunden“ blieb bei eigenen Darstellern stehen, wenn der Speicher beim Start der App noch nicht verbunden war. Ist der Ordner wieder da, verschwindet der Hinweis von selbst
+
 ## 0.8.4
 - Das Ablagefeld beim Import hat jetzt in jedem Design einen gestrichelten Rand.
 

@@ -647,6 +647,23 @@ def test_eigenes_profilbild():
     run(flow)
 
 
+def test_ordner_wieder_da():
+    async def flow(app):
+        put(f"{MEDIA}/ein/a.jpg", mock.picture(9970))
+        await app.api_post("import/start", {"mode": "sort", "action": "move", "items": [{"path": f"{MEDIA}/ein", "new": "Kira"}]})
+        await idle(app)
+        await app.api_post("import/apply", {"id": 1})
+        await idle(app)
+        os.rename(f"{MEDIA}/siteloader", f"{MEDIA}/weg")                   # Speicher nicht verbunden
+        app.library.check_all(0)
+        assert app.creators()[0]["missing"]
+        os.rename(f"{MEDIA}/weg", f"{MEDIA}/siteloader")
+        app.library.check_all(0)
+        c = app.creators()[0]
+        assert not c["missing"] and c["files"] == 1 and c["folder"] == f"{MEDIA}/siteloader/Kira"
+    run(flow)
+
+
 def test_warteschlange_nach_neustart():
     async def flow(app):
         from sd.__main__ import App
