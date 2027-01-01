@@ -8,14 +8,18 @@
   try { Object.assign(keep, JSON.parse(localStorage.getItem("sd-player") || "{}")); } catch { /* ohne gemerkte Werte */ }
   const save = () => { try { localStorage.setItem("sd-player", JSON.stringify(keep)); } catch { /* nur Komfort */ } };
   const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 2], SECS = [3, 5, 8, 10, 15, 30];
-  let deck = null, back = null, pos = 0, show = false, big = false, loop = false, timer = 0, hide = 0, wake = null, seeking = false;
+  let deck = null, back = null, pos = 0, show = false, big = false, loop = false, timer = 0, hide = 0, wake = null, seeking = false, neu = false;
   const cur = () => deck.items[pos], media = () => $(".v-main > video, .v-main > audio", V);
   const btn = (act, ic, label, cls = "") => `<button class="p-b ${cls}" data-act="${act}" aria-label="${label}" title="${label}">${icon(ic)}</button>`;
+
+  // In RAIDPool OS gibt es einen eigenen Player. Er bekommt das Video samt allen anderen der Auswahl, hier bleiben Bild und Angaben stehen
+  const rp = () => { try { return window.parent !== window && typeof parent.rpFilm === "function"; } catch { return false; } };
+  const film = () => { const a = cur(), l = deck.items.filter((x) => x.kind === "video"); media()?.pause(); parent.rpFilm(l.map((x) => ({ name: x.name.replace(/\.\w{2,4}$/, ""), url: new URL(`file/${x.id}`, location.href).pathname, merk: `siteloader-${x.id}` })), l.indexOf(a)); };
 
   // deck: { items, more } – more lädt weitere Einträge nach, falls es welche gibt
   function open(d, i, slide = false) {
     deck = d; back = null; V.hidden = false; document.body.style.overflow = "hidden"; loop = false;
-    show = false; go(i); if (slide) start();
+    show = false; neu = !slide; go(i); neu = false; if (slide) start();
   }
   async function start() {
     show = true; full(true); awake(true);
@@ -50,9 +54,10 @@
     const a = deck.items[pos = i]; if (!a) return;
     if (i > deck.items.length - 20) deck.more?.();
     media()?.pause();
-    const el = a.kind === "image" ? `<img src="file/${a.id}" alt="${esc(a.name)}">` : a.kind === "video" ? `<video src="file/${a.id}" poster="thumb/${a.id}" playsinline></video>` : `<audio src="file/${a.id}"></audio><span class="v-au">${icon("note")}<b>${esc(a.name)}</b></span>`;
+    const ext = a.kind === "video" && !show && rp(), el = ext ? `<img src="thumb/${a.id}" alt="${esc(a.name)}"><button class="v-b v-film" data-act="film" aria-label="Im Player abspielen" title="Im Player abspielen">${icon("play")}</button>` : a.kind === "image" ? `<img src="file/${a.id}" alt="${esc(a.name)}">` : a.kind === "video" ? `<video src="file/${a.id}" poster="thumb/${a.id}" playsinline></video>` : `<audio src="file/${a.id}"></audio><span class="v-au">${icon("note")}<b>${esc(a.name)}</b></span>`;
     V.innerHTML = `<div class="v-main">${el}<button class="v-b l" data-act="prev" aria-label="Zurück">${icon("left")}</button><button class="v-b r" data-act="next" aria-label="Weiter">${icon("right")}</button><button class="v-b x" data-act="x" aria-label="Schließen">${icon("close")}</button><div class="v-bar"></div></div>
       <aside><h2>${esc(a.person || "Käufe")}</h2><dl><dt>Datum</dt><dd>${a.taken_estimated ? "ca. " + new Date(a.taken * 1000).toLocaleDateString("de-DE", { month: "long", year: "numeric" }) + " (geschätzt)" : when(a.taken)}</dd><dt>Datei</dt><dd>${esc(a.name)}</dd>${a.original_name ? `<dt>Ursprünglicher Name</dt><dd>${esc(a.original_name)}</dd>` : ""}<dt>Quelle</dt><dd>${SRC[a.source] || esc(a.source)}</dd><dt>Größe</dt><dd>${bytes(a.size)}${a.width ? ` · ${a.width} × ${a.height}` : ""}${a.duration ? " · " + len(a.duration) : ""}</dd><dt>Ordner</dt><dd>${esc(a.path.slice(0, a.path.lastIndexOf("/")))}</dd></dl>${a.person && a.kind !== "audio" ? `<button class="btn" data-act="portrait">${icon("img")} Als Profilbild</button>` : ""}${a.person ? `<button class="btn" data-act="person">Alle Medien von ${esc(a.person)}</button>` : ""}</aside>`;
+    if (ext) { paint(); if (neu) { neu = false; film(); } return; }
     const m = media();
     if (m) {
       Object.assign(m, { volume: keep.volume, muted: keep.muted, loop: loop && !show }); m.defaultPlaybackRate = m.playbackRate = keep.speed;
@@ -100,7 +105,7 @@
   const jump = (s) => { const m = media(); if (m) { m.currentTime = Math.min(Math.max(0, m.currentTime + s), m.duration || 0); stir(); } };
   const toggle = () => { const m = media(); if (m) { if (m.paused) m.play().catch(() => {}); else m.pause(); } };
   const ACT = {
-    x: shut, prev: () => step(-1), next: () => step(1), play: toggle, back10: () => jump(-10), fwd10: () => jump(10),
+    film, x: shut, prev: () => step(-1), next: () => step(1), play: toggle, back10: () => jump(-10), fwd10: () => jump(10),
     mute: () => { const m = media(); keep.muted = m.muted = !m.muted; if (!m.muted && !m.volume) keep.volume = m.volume = 0.5; save(); paint(); },
     loop: () => { loop = !loop; media().loop = loop; paint(); },
     pip: () => (document.pictureInPictureElement ? document.exitPictureInPicture() : media().requestPictureInPicture()).catch(() => toast("Bild im Bild geht hier nicht")),

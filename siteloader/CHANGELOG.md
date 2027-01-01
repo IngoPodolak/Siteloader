@@ -1,5 +1,8 @@
 # Änderungen
 
+## 0.9.1
+- In RAIDPool OS laufen Videos im Player des Systems: Ein Klick auf ein Video öffnet ihn gleich, dort geht es mit den übrigen Videos der Auswahl vor und zurück. Im Browser und in der Diashow bleibt der eingebaute Player.
+
 ## 0.9.0
 - Neuer Player im Betrachter: Abspielen und Pause, Zeitleiste, 10 Sekunden vor und zurück, Lautstärke, Geschwindigkeit, Wiederholen, Bild im Bild und Vollbild
 - Diashow für die aktuelle Auswahl unter „Medien“ oder ab dem geöffneten Bild: Anzeigedauer wählbar, auf Wunsch in zufälliger Reihenfolge; Videos laufen bis zum Ende
